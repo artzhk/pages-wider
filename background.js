@@ -19,6 +19,9 @@ const wider = () => {
         });
 };
 
+// ChatGPT caps its thread with this variable.
+const CHATGPT_CSS = "[data-codex-window-type=browser] body { --thread-content-expanded-max-width: 100vw !important; }";
+
 const DEFAULT_SETTINGS = {
         alwaysOn: false,
         sites: {},
@@ -64,11 +67,21 @@ const saveSettings = async (settings) => {
         await browser.storage.sync.set(settings);
 };
 
+const CHATGPT_HOSTS = ["chatgpt.com", "chat.openai.com"];
+
+const isChatGptUrl = (url) => CHATGPT_HOSTS.includes(normalizeDomain(getHostname(url)));
+
 const applyWider = async (tabId) => {
-        await browser.scripting.executeScript({
-                target: { tabId },
-                func: wider,
-        });
+        const tab = await browser.tabs.get(tabId);
+        // wider() sets inline width:auto on ChatGPT's thread column and shrinks it,
+        // so ChatGPT gets only the stylesheet.
+        if (!isChatGptUrl(tab.url)) {
+                await browser.scripting.executeScript({
+                        target: { tabId },
+                        func: wider,
+                });
+        }
+        await browser.scripting.insertCSS({ target: { tabId }, css: CHATGPT_CSS });
 };
 
 const updateBadgeForTab = async (tabId, url, settings) => {
@@ -290,6 +303,8 @@ browser.tabs.onActivated.addListener(async ({ tabId }) => {
 if (typeof module !== "undefined") {
         module.exports = {
                 wider,
+                CHATGPT_CSS,
+                isChatGptUrl,
                 DEFAULT_SETTINGS,
                 getHostname,
                 normalizeDomain,
