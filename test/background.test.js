@@ -24,6 +24,7 @@ const createChromeStub = () => {
     },
     scripting: {
       executeScript: noOp,
+      insertCSS: noOp,
     },
     action: {
       setBadgeText: noOp,
@@ -49,6 +50,8 @@ const {
   isHttpUrl,
   loadSettings,
   DEFAULT_SETTINGS,
+  CHATGPT_CSS,
+  isChatGptUrl,
 } = require('../background.js');
 
 beforeEach(() => {
@@ -88,4 +91,16 @@ test('loadSettings merges stored values with defaults', async () => {
 test('loadSettings falls back to defaults when storage is empty', async () => {
   const settings = await loadSettings();
   assert.deepStrictEqual(settings, DEFAULT_SETTINGS);
+});
+
+test('CHATGPT_CSS removes the ChatGPT thread width cap', () => {
+  assert.match(CHATGPT_CSS, /--thread-content-expanded-max-width:\s*100vw/);
+});
+
+test('isChatGptUrl matches ChatGPT hosts only', () => {
+  assert.strictEqual(isChatGptUrl('https://chatgpt.com/c/123'), true);
+  assert.strictEqual(isChatGptUrl('https://www.chatgpt.com/'), true);
+  assert.strictEqual(isChatGptUrl('https://chat.openai.com/'), true);
+  assert.strictEqual(isChatGptUrl('https://example.com/'), false);
+  assert.strictEqual(isChatGptUrl('notaurl'), false);
 });
