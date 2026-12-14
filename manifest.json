@@ -1,11 +1,29 @@
 {
-  "name": "Full Width Pages",
-  "description": "Page wider",
-  "version": "2.0",
   "manifest_version": 3,
-  "permissions": ["activeTab", "scripting", "storage", "tabs"],
+  "name": "Full Width Pages",
+  "version": "2.1",
+  "description": "Remove narrow max-width limits so docs, articles and ChatGPT use the full window. Toggle per site, always-on, or by shortcut.",
+  "homepage_url": "https://artzhk.github.io/pages-wider/",
+  "icons": {
+    "16": "assets/icon_16x16.png",
+    "32": "assets/icon_32x32.png",
+    "48": "assets/icon_48x48.png",
+    "128": "assets/icon_128x128.png"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "tabs"
+  ],
   "action": {
     "default_title": "Full Width Pages",
+    "default_icon": {
+      "16": "assets/icon_16x16.png",
+      "32": "assets/icon_32x32.png",
+      "48": "assets/icon_48x48.png",
+      "128": "assets/icon_128x128.png"
+    },
     "default_popup": "popup.html"
   },
   "commands": {
@@ -19,13 +37,18 @@
       "suggested_key": {
         "default": "Alt+Shift+A"
       },
-      "description": "Toggle always-on full-width mode"
+      "description": "Toggle always-on full-width mode for every site"
     }
   },
   "content_scripts": [
     {
-      "matches": ["http://*/*", "https://*/*"],
-      "js": ["content.js"],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_start"
     }
   ],
